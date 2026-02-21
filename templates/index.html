@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PredictaFlow — Predictive Maintenance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- ─── NAV ─────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⚙</span>
+    <span class="brand-name">PredictaFlow</span>
+    <span class="brand-sub">Predictive Maintenance AI</span>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="nav-link active">Predict</a>
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+  </div>
+  <div class="nav-status">
+    <span class="status-dot"></span>
+    <span>System Online</span>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────── -->
+<div class="hero-bar">
+  <div class="hero-content">
+    <h1 class="hero-title">Machine Health <span class="accent">Intelligence</span></h1>
+    <p class="hero-sub">Real-time failure prediction · Health scoring · Maintenance scheduling</p>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><span class="hstat-val">99.2%</span><span class="hstat-lbl">Accuracy</span></div>
+    <div class="hstat-sep"></div>
+    <div class="hstat"><span class="hstat-val">10K+</span><span class="hstat-lbl">Trained On</span></div>
+    <div class="hstat-sep"></div>
+    <div class="hstat"><span class="hstat-val">5</span><span class="hstat-lbl">Failure Types</span></div>
+  </div>
+</div>
+
+<main class="main-container">
+
+  <!-- ─── INPUT FORM ─────────────────────────────────── -->
+  <section class="card form-card">
+    <div class="card-header">
+      <span class="card-icon">🔧</span>
+      <h2>Machine Parameters</h2>
+      <span class="card-badge">Input</span>
+    </div>
+
+    <form action="/predict" method="POST" id="predictForm">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="air_temp">
+            <span class="lbl-icon">🌡</span> Air Temperature (K)
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="air_temp" name="air_temp" step="0.1"
+                   placeholder="e.g. 298.1"
+                   value="{{ inputs.air_temp if inputs else '' }}" required/>
+            <span class="input-unit">K</span>
+          </div>
+          <span class="input-hint">Normal range: 295 – 305 K</span>
+        </div>
+
+        <div class="form-group">
+          <label for="process_temp">
+            <span class="lbl-icon">🔥</span> Process Temperature (K)
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="process_temp" name="process_temp" step="0.1"
+                   placeholder="e.g. 308.6"
+                   value="{{ inputs.process_temp if inputs else '' }}" required/>
+            <span class="input-unit">K</span>
+          </div>
+          <span class="input-hint">Typically 10 K above air temp</span>
+        </div>
+
+        <div class="form-group">
+          <label for="rotational_speed">
+            <span class="lbl-icon">⚡</span> Rotational Speed (RPM)
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="rotational_speed" name="rotational_speed"
+                   placeholder="e.g. 1500"
+                   value="{{ inputs.rotational_speed if inputs else '' }}" required/>
+            <span class="input-unit">rpm</span>
+          </div>
+          <span class="input-hint">Safe range: 1200 – 2800 RPM</span>
+        </div>
+
+        <div class="form-group">
+          <label for="torque">
+            <span class="lbl-icon">🔩</span> Torque (Nm)
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="torque" name="torque" step="0.1"
+                   placeholder="e.g. 42.8"
+                   value="{{ inputs.torque if inputs else '' }}" required/>
+            <span class="input-unit">Nm</span>
+          </div>
+          <span class="input-hint">Warning threshold: 65 Nm</span>
+        </div>
+
+        <div class="form-group">
+          <label for="tool_wear">
+            <span class="lbl-icon">🪛</span> Tool Wear (min)
+          </label>
+          <div class="input-wrap">
+            <input type="number" id="tool_wear" name="tool_wear"
+                   placeholder="e.g. 120"
+                   value="{{ inputs.tool_wear if inputs else '' }}" required/>
+            <span class="input-unit">min</span>
+          </div>
+          <span class="input-hint">Critical above 210 min</span>
+        </div>
+
+        <div class="form-group">
+          <label for="type">
+            <span class="lbl-icon">🏭</span> Machine Type
+          </label>
+          <div class="select-wrap">
+            <select id="type" name="type" required>
+              <option value="" disabled selected>Select type</option>
+              <option value="L" {% if inputs and inputs.type == 'L' %}selected{% endif %}>L — Low Quality</option>
+              <option value="M" {% if inputs and inputs.type == 'M' %}selected{% endif %}>M — Medium Quality</option>
+              <option value="H" {% if inputs and inputs.type == 'H' %}selected{% endif %}>H — High Quality</option>
+            </select>
+            <span class="select-arrow">▼</span>
+          </div>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <button type="submit" class="predict-btn" id="submitBtn">
+        <span class="btn-icon">⚡</span>
+        <span>Run Prediction</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </form>
+  </section>
+
+  {% if prediction_text %}
+
+  <!-- ─── RESULT BANNER ─────────────────────────────── -->
+  <div class="result-banner {{ result_class }}">
+    <div class="result-main">
+      <span class="result-icon">{{ "🚨" if "Failure" in prediction_text else "✅" }}</span>
+      <span class="result-text">{{ prediction_text }}</span>
+      <span class="result-prob">{{ failure_prob }}% failure probability</span>
+    </div>
+    <div class="result-meta">Machine Type: <strong>{{ inputs.type }}</strong> | Analysed: <strong>{{ inputs.tool_wear|int }} min</strong> wear</div>
+  </div>
+
+  <!-- ─── ALARMS ─────────────────────────────────────── -->
+  {% if alarms %}
+  <section class="card alarms-card">
+    <div class="card-header">
+      <span class="card-icon">🔔</span>
+      <h2>Active Alarms & Alerts</h2>
+      <span class="alarm-count">{{ alarms|length }}</span>
+    </div>
+    <div class="alarms-list">
+      {% for alarm in alarms %}
+      <div class="alarm-item alarm-{{ alarm.level }}">
+        <span class="alarm-icon">{{ alarm.icon }}</span>
+        <span class="alarm-msg">{{ alarm.msg }}</span>
+        <span class="alarm-badge {{ alarm.level }}">{{ alarm.level|upper }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="card alarms-card all-clear">
+    <div class="all-clear-inner">
+      <span class="clear-icon">✅</span>
+      <span class="clear-msg">All Systems Normal — No Alarms Triggered</span>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ─── METRICS ROW ───────────────────────────────── -->
+  <div class="metrics-row">
+
+    <!-- Health Score -->
+    <div class="metric-card health-card">
+      <div class="metric-header">
+        <span class="metric-icon">💚</span>
+        <span class="metric-title">Machine Health</span>
+      </div>
+      <div class="health-ring-wrap">
+        <svg class="health-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none"
+                  stroke="{% if health >= 75 %}#22c55e{% elif health >= 50 %}#3b82f6{% elif health >= 25 %}#f59e0b{% else %}#ef4444{% endif %}"
+                  stroke-width="10"
+                  stroke-dasharray="{{ (health / 100) * 314 }} 314"
+                  stroke-dashoffset="78.5"
+                  stroke-linecap="round"
+                  transform="rotate(-90 60 60)"/>
+          <text x="60" y="58" text-anchor="middle" fill="white" font-size="22" font-weight="700" font-family="Rajdhani">{{ health }}%</text>
+          <text x="60" y="74" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="Inter">{{ health_label }}</text>
+        </svg>
+      </div>
+      <div class="health-bar-wrap">
+        <div class="health-bar">
+          <div class="health-fill {{ health_class }}" style="width: {{ health }}%"></div>
+        </div>
+        <span class="health-status {{ health_class }}">{{ health_label }}</span>
+      </div>
+    </div>
+
+    <!-- Maintenance Days -->
+    <div class="metric-card maintenance-card">
+      <div class="metric-header">
+        <span class="metric-icon">📅</span>
+        <span class="metric-title">Next Maintenance</span>
+      </div>
+      <div class="maint-big">
+        <span class="maint-days {{ urgency_class }}">{{ maintenance_days }}</span>
+        <span class="maint-unit">days</span>
+      </div>
+      <div class="maint-date">Scheduled by <strong>{{ maintenance_date }}</strong></div>
+      <div class="maint-urgency">
+        <span class="urgency-pill {{ urgency_class }}">{{ urgency_label }}</span>
+        {% if maintenance_days <= 7 %}
+        <span class="urgency-note">⚠ Schedule maintenance soon</span>
+        {% endif %}
+      </div>
+      <div class="maint-progress">
+        <div class="maint-fill {{ urgency_class }}" style="width: {{ [100 - (maintenance_days/60*100), 5]|max }}%"></div>
+      </div>
+    </div>
+
+    <!-- Risk Summary -->
+    <div class="metric-card risk-card">
+      <div class="metric-header">
+        <span class="metric-icon">⚠</span>
+        <span class="metric-title">Failure Risks</span>
+      </div>
+      {% if risks %}
+      <div class="risks-detected">
+        {% for risk in risks %}
+        <div class="risk-pill">
+          {% if risk == 'TWF' %}🪛 Tool Wear Failure{% endif %}
+          {% if risk == 'HDF' %}🌡 Heat Dissipation{% endif %}
+          {% if risk == 'OSF' %}🔩 Overstrain{% endif %}
+          {% if risk == 'PWF' %}⚡ Power Failure{% endif %}
+          {% if risk == 'RNF' %}❓ Random Failure{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="no-risk">
+        <span class="no-risk-icon">🛡</span>
+        <span>No specific failure risk detected</span>
+      </div>
+      {% endif %}
+
+      <!-- Input Summary -->
+      <div class="input-summary">
+        <div class="isrow"><span>Air Temp</span><span class="isval">{{ inputs.air_temp }} K</span></div>
+        <div class="isrow"><span>Process Temp</span><span class="isval">{{ inputs.process_temp }} K</span></div>
+        <div class="isrow"><span>Torque</span><span class="isval">{{ inputs.torque }} Nm</span></div>
+      </div>
+    </div>
+
+  </div><!-- /metrics-row -->
+
+  <!-- ─── GRAPHS ─────────────────────────────────────── -->
+  <section class="card graphs-card">
+    <div class="card-header">
+      <span class="card-icon">📊</span>
+      <h2>Sensor Analysis Graphs</h2>
+      <span class="card-badge">Live Input</span>
+    </div>
+
+    <div class="graphs-grid">
+      <div class="graph-block">
+        <h3 class="graph-title">🪛 Tool Wear Trend</h3>
+        <p class="graph-desc">Historical wear progression to current input value of <strong>{{ inputs.tool_wear|int }} min</strong></p>
+        <img src="{{ tool_graph }}?t={{ range(99999)|random }}" alt="Tool Wear Graph" class="graph-img"/>
+      </div>
+
+      <div class="graph-block">
+        <h3 class="graph-title">⚡ RPM Behaviour</h3>
+        <p class="graph-desc">Rotational speed fluctuation around input RPM of <strong>{{ inputs.rotational_speed|int }}</strong></p>
+        <img src="{{ rpm_graph }}?t={{ range(99999)|random }}" alt="RPM Graph" class="graph-img"/>
+      </div>
+    </div>
+
+    <div class="timeline-block">
+      <h3 class="graph-title">📅 Maintenance Timeline</h3>
+      <p class="graph-desc">Cycle progress — <strong>{{ maintenance_days }} days remaining</strong> until required maintenance</p>
+      <img src="{{ timeline_graph }}?t={{ range(99999)|random }}" alt="Maintenance Timeline" class="graph-img timeline-img"/>
+    </div>
+  </section>
+
+  {% endif %}<!-- /if prediction -->
+
+</main>
+
+<footer class="footer">
+  <span>PredictaFlow © 2024 — Predictive Maintenance AI</span>
+  <a href="/dashboard" class="footer-link">View Full Dashboard →</a>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

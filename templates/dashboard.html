@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PredictaFlow — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- ─── NAV ─────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">⚙</span>
+    <span class="brand-name">PredictaFlow</span>
+    <span class="brand-sub">Predictive Maintenance AI</span>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="nav-link">Predict</a>
+    <a href="/dashboard" class="nav-link active">Dashboard</a>
+  </div>
+  <div class="nav-status">
+    <span class="status-dot"></span>
+    <span>System Online</span>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────── -->
+<div class="hero-bar">
+  <div class="hero-content">
+    <h1 class="hero-title">Fleet <span class="accent">Dashboard</span></h1>
+    <p class="hero-sub">Model performance · Dataset statistics · Failure analytics</p>
+  </div>
+  <div class="hero-stats">
+    <div class="hstat"><span class="hstat-val">{{ total }}</span><span class="hstat-lbl">Total Machines</span></div>
+    <div class="hstat-sep"></div>
+    <div class="hstat"><span class="hstat-val">{{ failures }}</span><span class="hstat-lbl">Failures</span></div>
+    <div class="hstat-sep"></div>
+    <div class="hstat"><span class="hstat-val">{{ fail_rate }}%</span><span class="hstat-lbl">Failure Rate</span></div>
+  </div>
+</div>
+
+<main class="main-container">
+
+  <!-- ─── MODEL PERFORMANCE ─────────────────────────── -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-icon">🤖</span>
+      <h2>Model Performance</h2>
+      <span class="card-badge">ML Analytics</span>
+    </div>
+    <div class="dash-graphs-row">
+      <div class="dash-graph-block">
+        <h3 class="graph-title">Confusion Matrix</h3>
+        <img src="{{ url_for('static', filename='confusion_matrix.png') }}" class="graph-img"/>
+      </div>
+      <div class="dash-graph-block">
+        <h3 class="graph-title">Feature Importance</h3>
+        <img src="{{ url_for('static', filename='feature_importance.png') }}" class="graph-img"/>
+      </div>
+      <div class="dash-graph-block">
+        <h3 class="graph-title">Failure Distribution</h3>
+        <img src="{{ url_for('static', filename='failure_distribution.png') }}" class="graph-img"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FAILURE BREAKDOWN ─────────────────────────── -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-icon">🔍</span>
+      <h2>Failure Type Breakdown</h2>
+      <span class="card-badge">5 Categories</span>
+    </div>
+    <div class="failure-grid">
+
+      <div class="failure-block">
+        <div class="failure-label twf">🪛 Tool Wear Failure</div>
+        <img src="{{ url_for('static', filename='TWF_failure.png') }}" class="graph-img"/>
+      </div>
+
+      <div class="failure-block">
+        <div class="failure-label hdf">🌡 Heat Dissipation</div>
+        <img src="{{ url_for('static', filename='HDF_failure.png') }}" class="graph-img"/>
+      </div>
+
+      <div class="failure-block">
+        <div class="failure-label pwf">⚡ Power Failure</div>
+        <img src="{{ url_for('static', filename='PWF_failure.png') }}" class="graph-img"/>
+      </div>
+
+      <div class="failure-block">
+        <div class="failure-label osf">🔩 Overstrain Failure</div>
+        <img src="{{ url_for('static', filename='OSF_failure.png') }}" class="graph-img"/>
+      </div>
+
+      <div class="failure-block">
+        <div class="failure-label rnf">❓ Random Failure</div>
+        <img src="{{ url_for('static', filename='RNF_failure.png') }}" class="graph-img"/>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── FOOTER CTA ───────────────────────────────── -->
+  <div class="cta-bar">
+    <span>Ready to predict a machine's health?</span>
+    <a href="/" class="cta-btn">Go to Predictor →</a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <span>PredictaFlow © 2024 — Predictive Maintenance AI</span>
+  <a href="/" class="footer-link">← Back to Predictor</a>
+</footer>
+
+</body>
+</html>
